@@ -329,6 +329,16 @@ body{font-family:'Hiragino Kaku Gothic Pro','Yu Gothic','Meiryo',sans-serif;back
     <div class="model-help">※キャッチャーミットは「順とじ」のみの対応です</div>
 
     <!-- ===== 刺繍仕様 ===== -->
+    <div class="sel-group-label">型付け</div>
+    <div class="part-row"><span class="part-nm">型付け</span>
+      <select class="part-sel" id="katatsuke-sel" onchange="setKatatsuke(this)">
+        <option value="">— 選択 —</option>
+        <option value="あり">あり（+¥3,300）</option>
+        <option value="なし">なし</option>
+      </select>
+    </div>
+    <div class="model-help">※型付けは<b>桜グラブ特別価格 ¥3,300（税込）</b>です。ご注文の際に、あり／なしを必ずお選びください。</div>
+
     <div class="sel-group-label">刺繍仕様</div>
     <div class="embr-rule">📏 刺繍の文字数は<b>1段につき</b>、
       <b>漢字・かな 6文字</b><span class="eg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>／
@@ -452,6 +462,7 @@ body{font-family:'Hiragino Kaku Gothic Pro','Yu Gothic','Meiryo',sans-serif;back
           <div class="prn">※サイズは約32.5cmです</div>
 
           <div class="pr-h">― オプション価格表 ―</div>
+          <div class="pr"><span>型付け（桜グラブ特別価格）</span><span>¥3,300</span></div>
           <div class="pr"><span>本体カラー3色目以降</span><span>¥3,300／1色ごと</span></div>
           <div class="pr"><span>刺繍</span><span>¥3,300／1箇所</span></div>
           <div class="prn">※影や縁をつけると +¥3,300 されます</div>
@@ -1421,6 +1432,9 @@ function calcPrice() {
     if (e.fkType || e.fkColor) add(`刺繍フチ／カゲ加工（${p.label}）`, 3300);
   });
 
+  // 型付け
+  if (katatsukeVal === 'あり') add('型付け（桜グラブ特別価格）', 3300);
+
   const notes = [];
   if (embrOtherPlace || embrOtherText || embrOtherColor) {
     notes.push('「その他」の刺繍は価格未算入です。KBスポーツへ別途ご相談ください。');
@@ -1464,6 +1478,12 @@ function embrOverInputs() {
 }
 document.addEventListener('input', function(e) { if (e.target && /^ep-.*-text$/.test(e.target.id || '')) embrCountUpdate(); });
 
+/* 型付け（2026-11-27）：桜グラブ特別価格 ¥3,300（税込）。注文確定には あり／なし の選択が必要 */
+let katatsukeVal = '';
+function setKatatsuke(sel) {
+  katatsukeVal = sel.value;
+  updatePrice();
+}
 function updatePrice() {
   if (typeof embrCountUpdate === 'function') embrCountUpdate();
   const body    = document.getElementById('price-body');
@@ -1562,6 +1582,7 @@ function buildOrderLines() {
   if (embrOtherFont)  otherParts.push(`書体 ${embrOtherFont}`);
   if (embrOtherColor) otherParts.push(`カラー ${embrOtherColor}`);
   lines.push(`その他: ${otherParts.length ? otherParts.join('、') : 'なし'}`);
+  lines.push(`\n■ 型付け\n${katatsukeVal === 'あり' ? 'あり（桜グラブ特別価格 ¥3,300・税込）' : (katatsukeVal || '未選択')}`);
   lines.push(`\n■ 備考\n${embrNote || 'なし'}`);
   const { items: priceItems, total: priceTotal, notes: priceNotes } = calcPrice();
   lines.push('\n■ 概算お見積り（税込）');
@@ -1607,6 +1628,13 @@ function escapeHtml(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&
 
 // 最終確認モーダルを開く（毎回モーダル内容を組み直して古い状態を残さない）
 function openConfirm() {
+  // 型付けの有無（あり／なし）は必ず選んでもらう
+  if (!katatsukeVal) {
+    alert('型付けの有無（あり／なし）を選択してください。');
+    const _kt = document.getElementById('katatsuke-sel');
+    if (_kt) { _kt.scrollIntoView({behavior:'smooth', block:'center'}); _kt.focus(); }
+    return;
+  }
   // 刺繍の文字数（1段につき 漢字・かな6文字／アルファベット7文字まで）
   if (typeof embrOverInputs === 'function') {
     const ov = embrOverInputs();
@@ -1832,7 +1860,7 @@ function triggerDownload(url, filename) {
    配色の保存＆復元（受付番号ごとの配色を「復元コード」で再現）
 ================================================================ */
 function getState() {
-  const st = { v:1, on:orderNo, th:throwHandVal, us:usageVal, td:tojiDirVal,
+  const st = { v:1, kt:katatsukeVal, on:orderNo, th:throwHandVal, us:usageVal, td:tojiDirVal,
     gr:gradeVal, m:selectedModel, bs:backStyleVal, bc:beltColor, fo:fingerOutColor, hm:[hamidashiType, hamidashiColor],
     lg:logoVal, lgc:{}, S:{}, O:{},
     ep:{}, eo:[embrOtherPlace, embrOtherText, embrOtherColor, embrOtherFont], en:embrNote, mr:{} };
@@ -1923,6 +1951,8 @@ function applyState(st) {
       if (el) { el.value = st.mr[k]; setEmbrField(k, el); }
     });
   }
+  // 型付け（リセットのあとで戻す）
+  { katatsukeVal = st.kt || ''; const _kt = document.getElementById('katatsuke-sel'); if (_kt) _kt.value = katatsukeVal; }
   // 受付番号
   if (st.on) {
     orderNo = st.on; setOrderNo(st.on);
@@ -1965,6 +1995,7 @@ function resetAll() {
 }
 
 function clearAll() {
+  katatsukeVal = ''; { const _kt = document.getElementById('katatsuke-sel'); if (_kt) _kt.value = ''; }
   PARTS.forEach(p => {
     S[p.id] = '';
     const sel = document.querySelector(`select[data-part="${p.id}"]`);
