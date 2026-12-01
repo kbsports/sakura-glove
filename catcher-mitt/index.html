@@ -262,7 +262,7 @@ body{font-family:'Hiragino Kaku Gothic Pro','Yu Gothic','Meiryo',sans-serif;back
         <option value="">— 選択 —</option>
         <option value="1">ロゴ1</option>
         <option value="2">ロゴ2</option>
-        <option value="3">ロゴ3</option>
+        <option value="3">ロゴ3（+¥3,300）</option>
       </select>
     </div>
     <div id="logo-color-rows"></div>
@@ -479,6 +479,7 @@ body{font-family:'Hiragino Kaku Gothic Pro','Yu Gothic','Meiryo',sans-serif;back
 
           <div class="pr-h">― オプション価格表 ―</div>
           <div class="pr"><span>型付け（桜グラブ特別価格）</span><span>¥3,300</span></div>
+          <div class="pr"><span>ロゴ3</span><span>¥3,300</span></div>
           <div class="pr"><span>本体カラー3色目以降</span><span>¥3,300／1色ごと</span></div>
           <div class="pr"><span>刺繍</span><span>¥3,300／1箇所</span></div>
           <div class="prn">※影や縁をつけると +¥3,300 されます</div>
@@ -1329,6 +1330,9 @@ function calcPrice() {
     add('丸抜き', 3300);
   }
 
+  // ロゴ3は追加料金（2026-12-01）
+  if (logoVal === '3') add('ロゴ3', 3300);
+
   // 型付け
   if (katatsukeVal === 'あり') add('型付け（桜グラブ特別価格）', 3300);
 
@@ -1457,7 +1461,7 @@ function buildOrderLines() {
   // ロゴ
   if (logoVal) {
     const L = LOGOS[logoVal];
-    lines.push(`ロゴ: ${L.label}`);
+    lines.push(`ロゴ: ${L.label}${logoVal === '3' ? '（+¥3,300）' : ''}`);
     L.fields.forEach(f => lines.push(`　${f.label}: ${LOGO_COLOR[f.key] || '未選択'}`));
   } else {
     lines.push('ロゴ: 未選択');
