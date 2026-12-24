@@ -269,7 +269,7 @@ body{font-family:'Hiragino Kaku Gothic Pro','Yu Gothic','Meiryo',sans-serif;back
     <div class="model-help" style="display:none">🌸印：親指一体型 対応型番</div>
     <div class="model-help" id="kawano-help" style="display:none;color:#c01818;font-weight:bold">※指ホールがありません（親指内・人差し指の内外・中指内は同色／中指外・薬指内は同色／薬指外・小指内は同色になります）</div>
     <!-- 桜バックスタイルは海外工場のみ。国内工場では承れないため設けていない -->
-    <!-- 親指一体型は国内工場ではまだ公開しない（2026-08-28）。中身は残してあるので、出すときはこの display:none を外すだけでよい -->
+    <!-- 親指一体型の欄：型番を選ぶと出る（2026-12-24 全型番で選べるように。出し入れは applyUnifiedOnly） -->
     <div id="thumb-unified-wrap" style="display:none">
     <div class="part-row"><span class="part-nm">親指一体型</span>
       <select class="part-sel" id="thumb-unified-sel" onchange="setThumbUnified(this)" disabled>
@@ -766,7 +766,8 @@ function renderUsageOptions() {
 let sakuraWebCutColor = '';  // 桜ウエブ「切り抜き」革色
 let thumbUnified = 'なし';   // 親指一体型（親指内側とベルトが一体）
 // 🌸印の対応型番＝親指一体型が選べる型番（国内工場はUR型・櫻庭型・松本型の3つ。桜バックは承れない）
-const THUMB_UNIFIED_MODELS = new Set(['UR型','櫻庭型','松本型']);
+// 2026-12-24 国内工場はグラブ全型番で親指一体型OK（ミットは別ページ）。前は UR型・櫻庭型・松本型の3つだけ
+const THUMB_UNIFIED_MODELS = new Set(['少年用中','少年用大','UR型','櫻庭型','河野型','松本型']);
 // 親指一体型しか作れない型番（2026-12-18 工場から連絡・確認中）。ここの型番はノーマルを選べず一体型に固定し、親指一体型の欄を出す。
 // ノーマルを戻すときは、この中から型番を消すだけでよい（ノーマルの図・データはそのまま残してある）
 const UNIFIED_ONLY_MODELS = new Set(['松本型']);
@@ -861,7 +862,7 @@ function applyUnifiedOnly() {
   const wrap = document.getElementById('thumb-unified-wrap');
   const help = document.getElementById('unified-only-help');
   const tuSel = document.getElementById('thumb-unified-sel');
-  if (wrap) wrap.style.display = only ? '' : 'none';
+  if (wrap) wrap.style.display = THUMB_UNIFIED_MODELS.has(selectedModel) ? '' : 'none';
   if (help) help.style.display = only ? '' : 'none';
   if (!tuSel) return;
   const noOpt = tuSel.querySelector('option[value="なし"]');
