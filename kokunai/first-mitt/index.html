@@ -326,7 +326,7 @@ body{font-family:'Hiragino Kaku Gothic Pro','Yu Gothic','Meiryo',sans-serif;back
     <div class="embr-count" data-input="ep-hiraura-text" data-label="平裏"></div>
     <div class="part-row"><span class="part-nm">書体</span>
       <select class="part-sel" id="ep-hiraura-font" onchange="setEmbrPlaceField('hiraura','font',this)">
-        <option value="">— 選択 —</option><option value="行書体">行書体</option><option value="楷書体">楷書体</option><option value="ブロック体">ブロック体</option><option value="筆記体">筆記体</option>
+        <option value="">— 選択 —</option><option value="漢字">漢字</option><option value="ブロック体">ブロック体</option><option value="筆記体">筆記体</option>
       </select>
     </div>
     <div class="part-row"><span class="part-nm">単色</span>
@@ -348,7 +348,7 @@ body{font-family:'Hiragino Kaku Gothic Pro','Yu Gothic','Meiryo',sans-serif;back
     <div class="embr-count" data-input="ep-thumbin-text" data-label="親指内"></div>
     <div class="part-row"><span class="part-nm">書体</span>
       <select class="part-sel" id="ep-thumbin-font" onchange="setEmbrPlaceField('thumbin','font',this)">
-        <option value="">— 選択 —</option><option value="行書体">行書体</option><option value="楷書体">楷書体</option><option value="ブロック体">ブロック体</option><option value="筆記体">筆記体</option>
+        <option value="">— 選択 —</option><option value="漢字">漢字</option><option value="ブロック体">ブロック体</option><option value="筆記体">筆記体</option>
       </select>
     </div>
     <div class="part-row"><span class="part-nm">単色</span>
@@ -370,7 +370,7 @@ body{font-family:'Hiragino Kaku Gothic Pro','Yu Gothic','Meiryo',sans-serif;back
     <div class="embr-count" data-input="ep-pinkyin-text" data-label="小指内"></div>
     <div class="part-row"><span class="part-nm">書体</span>
       <select class="part-sel" id="ep-pinkyin-font" onchange="setEmbrPlaceField('pinkyin','font',this)">
-        <option value="">— 選択 —</option><option value="行書体">行書体</option><option value="楷書体">楷書体</option><option value="ブロック体">ブロック体</option><option value="筆記体">筆記体</option>
+        <option value="">— 選択 —</option><option value="漢字">漢字</option><option value="ブロック体">ブロック体</option><option value="筆記体">筆記体</option>
       </select>
     </div>
     <div class="part-row"><span class="part-nm">単色</span>
@@ -395,7 +395,7 @@ body{font-family:'Hiragino Kaku Gothic Pro','Yu Gothic','Meiryo',sans-serif;back
     <div class="embr-count" data-input="ep-other-text" data-label="その他"></div>
     <div class="part-row"><span class="part-nm">書体</span>
       <select class="part-sel" id="ep-other-font" onchange="embrOtherFont=this.value">
-        <option value="">— 選択 —</option><option value="行書体">行書体</option><option value="楷書体">楷書体</option><option value="ブロック体">ブロック体</option><option value="筆記体">筆記体</option>
+        <option value="">— 選択 —</option><option value="漢字">漢字</option><option value="ブロック体">ブロック体</option><option value="筆記体">筆記体</option>
       </select>
     </div>
     <div class="part-row"><span class="part-nm">刺繍カラー</span>
@@ -2240,6 +2240,46 @@ function resetCanvas() { drawMitt(); }
 /* 起動 */
 init();
 initMittCanvas();
+</script>
+<script>
+/* 刺繍の書体・国内工場（2026-12-25）：漢字・かなを含む＝「漢字」だけ（自動で選ぶ）、英字だけ＝ブロック体／筆記体、空欄＝全部 */
+(function(){
+  const KANJI=['漢字'], EIJI=['ブロック体','筆記体'];
+  const JP=/[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uff66-\uff9f\u3005\u3006]/;
+  const PLACES=['hiraura','thumbin','pinkyin','other'];
+  const el=(p,k)=>document.getElementById('ep-'+p+'-'+k);
+  const getFont=p=>p==='other'?embrOtherFont:((EMBR_PLACES[p]||{}).font||'');
+  const orig=setEmbrPlaceField;
+  function fill(sel,list){ sel.innerHTML='<option value="">— 選択 —</option>'+list.map(f=>'<option value="'+f+'">'+f+'</option>').join(''); }
+  function filterFont(p){
+    const sel=el(p,'font'), tx=el(p,'text'); if(!sel||!tx) return;
+    const t=tx.value.trim(), kind=!t?'':JP.test(t)?'kanji':'eiji';
+    const list=kind==='kanji'?KANJI:kind==='eiji'?EIJI:KANJI.concat(EIJI);
+    const now=getFont(p);
+    let next=list.includes(now)?now:'';
+    if(kind==='kanji') next='漢字';
+    if(!kind&&next==='漢字') next='';
+    fill(sel,list); sel.value=next;
+    el(p,'fonthint').textContent=kind==='kanji'?'漢字・かなの書体は「漢字」のみです':kind==='eiji'?'英字は ブロック体／筆記体 から選べます':'';
+    if(next!==now){ if(p==='other') embrOtherFont=next; else orig(p,'font',sel); }
+  }
+  PLACES.forEach(p=>{
+    const sel=el(p,'font'); if(!sel) return;
+    const d=document.createElement('div'); d.id='ep-'+p+'-fonthint';
+    d.style.cssText='font-size:.68em;color:#7a0000;margin:-2px 0 6px;text-align:right';
+    sel.closest('.part-row').after(d);
+  });
+  setEmbrPlaceField=function(p,field,e){ orig(p,field,e); if(field==='text') filterFont(p); };
+  const ot=el('other','text'); if(ot) ot.addEventListener('input',()=>filterFont('other'));
+  const apply0=applyState;
+  applyState=function(){
+    PLACES.forEach(p=>{ const s=el(p,'font'); if(s) fill(s,KANJI.concat(EIJI)); });
+    const r=apply0.apply(this,arguments); PLACES.forEach(filterFont); return r;
+  };
+  const clear0=clearAll;
+  clearAll=function(){ const r=clear0.apply(this,arguments); PLACES.forEach(filterFont); return r; };
+  PLACES.forEach(filterFont);   // #load= で先に復元されていた場合もここでそろう
+})();
 </script>
 </body>
 </html>
